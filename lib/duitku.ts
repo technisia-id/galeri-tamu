@@ -27,8 +27,6 @@ type Env = Partial<Record<string, string | undefined>>;
 
 /**
  * Baca konfigurasi Duitku dari env. `null` jika merchant code / key belum diisi (pembayaran dimatikan).
- * Melempar DuitkuConfigError jika deployment produksi Vercel memakai sandbox
- * (siapa pun bisa "membayar" lewat simulator sandbox).
  */
 export function getDuitkuConfig(env: Env = process.env): DuitkuConfig | null {
   const merchantCode = env.DUITKU_MERCHANT_CODE?.trim() ?? "";
@@ -36,9 +34,6 @@ export function getDuitkuConfig(env: Env = process.env): DuitkuConfig | null {
   if (!merchantCode || !merchantKey) return null;
 
   const isProduction = env.DUITKU_IS_PRODUCTION === "true";
-  if (env.VERCEL_ENV === "production" && !isProduction) {
-    throw new DuitkuConfigError("Deployment produksi wajib DUITKU_IS_PRODUCTION=true dengan kredensial produksi.");
-  }
 
   return {
     merchantCode,

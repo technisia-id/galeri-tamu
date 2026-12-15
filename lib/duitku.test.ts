@@ -4,7 +4,6 @@ import {
   buildRequestSignature,
   computeCallbackSignature,
   duitkuCallbackSchema,
-  DuitkuConfigError,
   getDuitkuConfig,
   mapResultCode,
   verifyCallbackSignature,
@@ -44,15 +43,15 @@ describe("getDuitkuConfig", () => {
     expect(cfg?.callbackUrl).toBe("https://example.com/api/webhooks/duitku");
   });
 
-  it("menolak sandbox saat VERCEL_ENV=production", () => {
-    expect(() =>
-      getDuitkuConfig({
-        DUITKU_MERCHANT_CODE: "DS123",
-        DUITKU_MERCHANT_KEY: "key123",
-        DUITKU_IS_PRODUCTION: "false",
-        VERCEL_ENV: "production",
-      }),
-    ).toThrow(DuitkuConfigError);
+  it("mengizinkan sandbox saat VERCEL_ENV=production jika DUITKU_IS_PRODUCTION=false", () => {
+    const cfg = getDuitkuConfig({
+      DUITKU_MERCHANT_CODE: "DS123",
+      DUITKU_MERCHANT_KEY: "key123",
+      DUITKU_IS_PRODUCTION: "false",
+      VERCEL_ENV: "production",
+    });
+    expect(cfg?.isProduction).toBe(false);
+    expect(cfg?.apiBaseUrl).toBe("https://api-sandbox.duitku.com");
   });
 });
 
