@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { LoadingState } from "@/components/loading";
 import { PhotoManager } from "@/components/photo-manager";
 import { getOwnedEvent } from "@/lib/events";
 import { isOrganizerTab, type OrganizerTab } from "@/lib/gallery";
@@ -13,7 +14,7 @@ export const metadata: Metadata = { title: "Foto event" };
 
 export default function EventPhotosPage({ params, searchParams }: PageProps<"/events/[id]/photos">) {
   return (
-    <Suspense fallback={<p className="text-sm text-muted-foreground">Memuat foto…</p>}>
+    <Suspense fallback={<LoadingState label="Memuat foto…" />}>
       <EventPhotos params={params} searchParams={searchParams} />
     </Suspense>
   );

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { LoadingState } from "@/components/loading";
 import { PaymentWatcher } from "@/components/payment-watcher";
 import { PayButton } from "@/components/plan-picker";
 import { QuotaMeter } from "@/components/quota-meter";
@@ -27,7 +28,7 @@ export const metadata: Metadata = { title: "Paket event" };
 
 export default function EventPlanPage({ params, searchParams }: PageProps<"/events/[id]/plan">) {
   return (
-    <Suspense fallback={<p className="text-sm text-muted-foreground">Memuat paket…</p>}>
+    <Suspense fallback={<LoadingState label="Memuat paket…" />}>
       <EventPlan params={params} searchParams={searchParams} />
     </Suspense>
   );

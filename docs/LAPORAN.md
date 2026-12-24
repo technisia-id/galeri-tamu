@@ -22,7 +22,7 @@
 <br />
 
 **Rencana Alamat Deployment Produksi:**  
-`https://galeri-tamu.yaelahfelix.my.id` (Vercel — Region Singapura `sin1`)
+`https://galeritamu.online` (Vercel — Region Singapura `sin1`)
 
 <br />
 
@@ -40,7 +40,7 @@ Puji syukur ke hadirat Tuhan Yang Maha Esa atas limpahan rahmat dan karunia-Nya 
 
 Laporan ini disusun sebagai bentuk dokumentasi menyeluruh atas proses analisis kebutuhan, perancangan antarmuka, implementasi kode, hingga pengujian sistem pada aplikasi web **Galeri Tamu**. Aplikasi ini dirancang untuk menjawab permasalahan nyata yang sering terjadi pada berbagai acara seperti pernikahan, wisuda, ulang tahun, maupun acara kantor—di mana dokumentasi foto dari para tamu sering tersebar di ratusan gawai dan grup pesan instan dengan kualitas yang menurun akibat kompresi berulang. Melalui pendekatan sistem multimedia interaktif berbasis web, tamu cukup memindai kode QR untuk mengunggah foto tanpa perlu memasang aplikasi atau membuat akun, dan foto tersebut dapat langsung tampil pada layar acara (*live slideshow*) maupun terkumpul dalam satu album digital.
 
-Penulis menyadari bahwa penyusunan proyek dan laporan ini masih memiliki berbagai keterbatasan dan ruang untuk pengembangan lebih lanjut, termasuk proses *deployment* penuh ke domain produksi `galeri-tamu.yaelahfelix.my.id` melalui platform Vercel yang dijadwalkan pada tahap berikutnya. Oleh karena itu, penulis mengharapkan kritik dan saran yang membangun demi penyempurnaan sistem di masa mendatang.
+Penulis menyadari bahwa penyusunan proyek dan laporan ini masih memiliki berbagai keterbatasan dan ruang untuk pengembangan lebih lanjut, termasuk proses *deployment* penuh ke domain produksi `galeritamu.online` melalui platform Vercel yang dijadwalkan pada tahap berikutnya. Oleh karena itu, penulis mengharapkan kritik dan saran yang membangun demi penyempurnaan sistem di masa mendatang.
 
 Akhir kata, penulis mengucapkan terima kasih kepada dosen pengampu, rekan-rekan mahasiswa, serta semua pihak yang telah memberikan dukungan, masukan, dan inspirasi dalam pengembangan proyek ini. Semoga laporan ini dapat memberikan manfaat bagi pembaca dan menjadi referensi dalam pengembangan aplikasi multimedia berbasis web.
 
@@ -102,15 +102,15 @@ Berdasarkan latar belakang di atas, rumusan masalah dalam proyek ini adalah:
 1. Bagaimana merancang dan membangun aplikasi web multimedia yang memungkinkan tamu acara mengunggah banyak foto secara cepat dari perangkat seluler tanpa login dan tanpa memasang aplikasi?
 2. Bagaimana mengolah dan menyajikan aset citra digital (kompresi sisi klien, konversi format WebP di server, dan penyimpanan *object storage*) agar tetap ringan pada jaringan venue yang lemah namun tetap tajam saat ditampilkan di layar besar?
 3. Bagaimana menyediakan mekanisme kontrol bagi penyelenggara (*organizer*), mencakup pengelolaan acara, moderasi foto (otomatis dan manual), pengaturan kuota paket, serta penayangan *live slideshow* layar penuh?
-4. Bagaimana memastikan seluruh fungsi aplikasi berjalan andal melalui pengujian fungsional (*black box testing*) dan pengujian unit otomatis sebelum proses *deployment* ke Vercel (`galeri-tamu.yaelahfelix.my.id`)?
+4. Bagaimana memastikan seluruh fungsi aplikasi berjalan andal melalui pengujian fungsional (*black box testing*) dan pengujian unit otomatis sebelum proses *deployment* ke Vercel (`galeritamu.online`)?
 
 ### 1.3 Batasan Masalah
 
 Agar pengembangan proyek tetap terfokus dan terukur, ditetapkan batasan masalah sebagai berikut:
 1. **Jenis media:** Fase pengembangan saat ini (*Minimum Viable Product* / MVP) difokuskan pada media **foto/citra digital** (JPEG, PNG, WebP, HEIC yang dikonversi di klien). Fitur unggah video pendek, video ucapan kolektif, pencarian foto berbasis pengenalan wajah (*face recognition*), serta dashboard *vendor/reseller* berada di luar cakupan tahap ini.
-2. **Bahasa dan lokalisasi:** Seluruh antarmuka pengguna menggunakan Bahasa Indonesia dengan skema harga dalam mata uang Rupiah (IDR) serta integrasi pembayaran lokal (QRIS/e-wallet melalui Midtrans Snap).
+2. **Bahasa dan lokalisasi:** Seluruh antarmuka pengguna menggunakan Bahasa Indonesia dengan skema harga dalam mata uang Rupiah (IDR) serta integrasi pembayaran lokal (QRIS, *e-wallet*, dan *Virtual Account* melalui Duitku POP).
 3. **Autentikasi:** Sistem autentikasi (menggunakan Clerk) hanya diberlakukan untuk penyelenggara (*organizer*). Tamu diidentifikasi secara anonim menggunakan *cookie* `guest_token` (UUID) untuk kebutuhan pembatasan laju (*rate limiting*) dan keamanan unggahan.
-4. **Lingkungan *deployment*:** Aplikasi telah dirancang siap-produksi untuk arsitektur *serverless* Vercel dengan target domain `https://galeri-tamu.yaelahfelix.my.id` (region Singapura `sin1`). Pada saat laporan ini disusun, pengujian dan pengambilan tangkapan layar dilakukan pada lingkungan pengembangan lokal (`localhost:3000`) yang sudah terhubung dengan layanan *cloud* aktif (Neon PostgreSQL, Cloudflare R2, Clerk, dan Midtrans Sandbox), sementara proses *deployment* publik ke domain tersebut akan dilakukan pada tahap akhir.
+4. **Lingkungan *deployment*:** Aplikasi telah dirancang siap-produksi untuk arsitektur *serverless* Vercel dengan target domain `https://galeritamu.online` (region Singapura `sin1`). Pada saat laporan ini disusun, pengujian dan pengambilan tangkapan layar dilakukan pada lingkungan pengembangan lokal (`localhost:3000`) yang sudah terhubung dengan layanan *cloud* aktif (Neon PostgreSQL, Cloudflare R2, Clerk, dan Duitku Sandbox), sementara proses *deployment* publik ke domain tersebut akan dilakukan pada tahap akhir.
 
 ### 1.4 Tujuan & Manfaat
 
@@ -154,10 +154,10 @@ Pengembangan **Galeri Tamu** memanfaatkan ekosistem teknologi web modern berbasi
 | **Pengolahan Citra** | `browser-image-compression` (klien) & `sharp` 0.35.6 (server) | Mengompres foto di browser tamu (maks 2560px) sebelum diunggah, lalu menghasilkan varian WebP 1600px dan 400px di server. |
 | **Antrean Job & Rate Limit** | Upstash QStash & Upstash Redis (`@upstash/ratelimit`) | Menjalankan pemrosesan gambar & penghapusan objek secara asinkron dengan *retry* otomatis, serta mencegah spam unggahan per tamu/IP. |
 | **Autentikasi** | Clerk (`@clerk/nextjs` 7.15.0) | Manajemen login penyelenggara (Google & email) tanpa membebani halaman publik tamu. |
-| **Pembayaran** | Midtrans Snap & Webhook Signature | Pembayaran paket acara sekali bayar menggunakan QRIS dan *e-wallet* dengan verifikasi *signature* kriptografis. |
+| **Pembayaran** | Duitku POP API & Callback Signature | Pembayaran paket acara sekali bayar menggunakan QRIS, *e-wallet*, dan *Virtual Account* dengan verifikasi *signature* kriptografis (SHA-256 & MD5). |
 | **Validasi & Utilitas** | Zod 4.6.7, `qrcode` 1.5.4, `ulid` 3.0.2 | Validasi skema input di server, pembuatan QR Code di server, dan pembuatan ID terurut waktu (*ULID*). |
 | **Pengujian** | Vitest 5.1.2, ESLint 10 | Pengujian unit otomatis untuk logika paket, kuota, galeri, slideshow, dan validasi *slug*. |
-| **Platform Deployment** | Vercel (Region `sin1` — Singapura) | Hosting *serverless* dengan latensi rendah untuk pengguna Indonesia (target domain `galeri-tamu.yaelahfelix.my.id`). |
+| **Platform Deployment** | Vercel (Region `sin1` — Singapura) | Hosting *serverless* dengan latensi rendah untuk pengguna Indonesia (target domain `galeritamu.online`). |
 
 ### 2.3 Software & Hardware
 
@@ -169,7 +169,7 @@ Spesifikasi perangkat keras (*hardware*) dan perangkat lunak (*software*) yang d
 | **Perangkat** | Apple Mac (Apple Silicon) |
 | **Prosesor (CPU)** | Apple M4 |
 | **Memori (RAM)** | 16 GB Unified Memory |
-| **Koneksi Jaringan** | Internet Broadband (untuk akses Neon DB, Cloudflare R2, Clerk, Upstash, Midtrans) |
+| **Koneksi Jaringan** | Internet Broadband (untuk akses Neon DB, Cloudflare R2, Clerk, Upstash, Duitku) |
 
 #### Spesifikasi Perangkat Lunak (*Software*)
 | Kategori | Perangkat Lunak & Versi |
@@ -179,7 +179,7 @@ Spesifikasi perangkat keras (*hardware*) dan perangkat lunak (*software*) yang d
 | **Code Editor / IDE** | Visual Studio Code (VS Code) |
 | **Peramban (*Browser*)** | Google Chrome (untuk pengujian antarmuka desktop & simulasi mobile) |
 | **Manajemen Basis Data** | Drizzle Kit 0.31.11 & Drizzle Studio |
-| **Layanan Cloud Pendukung** | Neon Postgres, Cloudflare R2, Clerk Auth, Upstash QStash & Redis, Midtrans Sandbox, Vercel (target deployment) |
+| **Layanan Cloud Pendukung** | Neon Postgres, Cloudflare R2, Clerk Auth, Upstash QStash & Redis, Duitku Sandbox, Vercel (target deployment) |
 
 ---
 
@@ -193,7 +193,7 @@ Spesifikasi perangkat keras (*hardware*) dan perangkat lunak (*software*) yang d
 3. **Berbagi Akses Acara:** Menghasilkan QR Code siap cetak dan tautan langsung untuk halaman upload tamu (`/e/[slug]`), album publik (`/e/[slug]/album`), dan *live slideshow* (`/e/[slug]/live`).
 4. **Pengaturan Acara *Real-Time*:** Membuka/menutup akses upload tamu, memilih mode moderasi (**Otomatis** atau **Manual**), mengaktifkan/menonaktifkan album publik, mengatur durasi tiap foto di *slideshow*, serta menampilkan/menyembunyikan nama pengirim.
 5. **Moderasi & Galeri Foto:** Melihat statistik foto (*Tampil*, *Menunggu*, *Disembunyikan*, dan *Kuota terpakai*), menyetujui foto berstatus `pending`, menyembunyikan foto yang tidak pantas, serta menghapus foto secara permanen.
-6. **Manajemen Paket & Pembayaran:** Memantau kuota paket (**Gratis**: 50 foto/7 hari, **Basic**: Rp 49.000 untuk 500 foto/30 hari, **Premium**: Rp 99.000 untuk 3.000 foto/1 tahun) dan menaikkan paket melalui Midtrans Snap (QRIS/*e-wallet*).
+6. **Manajemen Paket & Pembayaran:** Memantau kuota paket (**Gratis**: 50 foto/7 hari, **Basic**: Rp 49.000 untuk 500 foto/30 hari, **Premium**: Rp 99.000 untuk 3.000 foto/1 tahun) dan menaikkan paket melalui Duitku POP (QRIS, *e-wallet*, dan *Virtual Account*).
 
 #### B. Kebutuhan Fungsional — Tamu Undangan (*Guest*)
 1. **Akses Tanpa Login:** Membuka halaman acara melalui QR Code atau tautan tanpa perlu registrasi.
@@ -203,7 +203,7 @@ Spesifikasi perangkat keras (*hardware*) dan perangkat lunak (*software*) yang d
 
 #### C. Kebutuhan Non-Fungsional
 1. **Performa & Efisiensi Bandwidth:** File gambar dikompres terlebih dahulu di browser tamu (maks 2560px) dan dikirim langsung (*direct PUT*) ke Cloudflare R2 tanpa melewati server aplikasi agar hemat kuota dan tidak membebani fungsi *serverless*.
-2. **Keamanan:** Validasi seluruh input dengan Zod, verifikasi kepemilikan acara (`owner_id`) pada setiap *Server Action*, pembatasan laju (*rate limit*) unggahan per `guest_token` dan IP, serta verifikasi *signature* pada *webhook* Midtrans dan job QStash.
+2. **Keamanan:** Validasi seluruh input dengan Zod, verifikasi kepemilikan acara (`owner_id`) pada setiap *Server Action*, pembatasan laju (*rate limit*) unggahan per `guest_token` dan IP, serta verifikasi *signature* pada *callback/webhook* Duitku dan job QStash.
 3. **Responsivitas (*Mobile-First*):** Antarmuka tamu dirancang khusus agar ringan dan nyaman dioperasikan dengan satu tangan pada layar ponsel.
 
 ### 3.2 Flowchart Sistem
@@ -244,8 +244,8 @@ flowchart LR
     O3 --> O4["Detail Event:<br/>QR Code, Pengaturan & Statistik"]
     O4 --> O5["Kelola & Moderasi Foto<br/>(Tampil / Menunggu / Disembunyikan)"]
     O4 --> O6["Buka Live Slideshow<br/>di Proyektor / TV"]
-    O4 --> O7["Naikkan Paket<br/>(Midtrans Snap QRIS)"]
-    O7 --> O8["Webhook Midtrans Terverifikasi<br/>(Upgrade Plan & Kuota)"]
+    O4 --> O7["Naikkan Paket<br/>(Duitku POP QRIS/VA/E-Wallet)"]
+    O7 --> O8["Callback Duitku Terverifikasi<br/>(Upgrade Plan & Kuota)"]
 ```
 
 ### 3.3 Storyboard
@@ -281,7 +281,7 @@ Aplikasi dibangun dengan Next.js App Router dan dipisahkan berdasarkan peran hal
 │       ├── events/[slug]/uploads/        # Presign URL upload direct-to-R2 + cek kuota
 │       ├── photos/[id]/complete/         # Konfirmasi upload & trigger QStash
 │       ├── jobs/process-image/           # Worker Sharp (WebP display + thumb)
-│       ├── webhooks/midtrans/            # Webhook pembayaran terverifikasi signature
+│       ├── webhooks/duitku/              # Callback pembayaran Duitku terverifikasi signature
 │       └── r2/[...key]/                  # Proxy streaming media sementara untuk dev lokal
 ├── components/                           # Komponen UI (GuestUploader, LiveSlideshow, EventSettings, dll.)
 ├── db/                                   # Skema Drizzle ORM (schema.ts) & migrasi PostgreSQL
@@ -341,19 +341,19 @@ await finishPhotoProcessing(
 return NextResponse.json({ status: photo.moderationMode === "auto" ? "approved" : "pending" });
 ```
 
-#### D. Implementasi Verifikasi Webhook Pembayaran Midtrans
-Kenaikan paket acara hanya diproses melalui *webhook* server-to-server setelah *signature* SHA-512 dari Midtrans diverifikasi dan nominal pembayaran dicocokkan dengan basis data:
+#### D. Implementasi Verifikasi Callback Pembayaran Duitku
+Kenaikan paket acara hanya diproses melalui *callback/webhook* server-to-server setelah *signature* MD5 (`MD5(merchantCode + amount + merchantOrderId + merchantKey)`) dari Duitku POP diverifikasi secara *timing-safe* dan nominal pembayaran dicocokkan dengan basis data:
 
 ```ts
-// app/api/webhooks/midtrans/route.ts
-if (!verifySignature(notification, config.serverKey)) {
+// app/api/webhooks/duitku/route.ts
+if (!verifyCallbackSignature(callback, config)) {
   return NextResponse.json({ error: "invalid_signature" }, { status: 403 });
 }
-const outcome = await applyMidtransNotification(notification);
+const outcome = await applyDuitkuCallback(callback);
 ```
 
 #### E. Rencana Deployment ke Vercel
-Aplikasi dikonfigurasi untuk *deployment* pada platform **Vercel** (region fungsi `sin1` — Singapura) dengan domain produksi **`https://galeri-tamu.yaelahfelix.my.id`**. Pada tahap produksi, variabel lingkungan `R2_PUBLIC_URL` diarahkan ke *Custom Domain* Cloudflare R2 agar seluruh aset foto dilayani langsung oleh CDN Cloudflare secara global tanpa membebani bandwidth fungsi Vercel.
+Aplikasi dikonfigurasi untuk *deployment* pada platform **Vercel** (region fungsi `sin1` — Singapura) dengan domain produksi **`https://galeritamu.online`**. Pada tahap produksi, variabel lingkungan `R2_PUBLIC_URL` diarahkan ke *Custom Domain* Cloudflare R2 agar seluruh aset foto dilayani langsung oleh CDN Cloudflare secara global tanpa membebani bandwidth fungsi Vercel.
 
 ---
 
@@ -390,6 +390,11 @@ Pada perangkat seluler, album publik otomatis menyesuaikan menjadi grid 2 kolom 
 ![Layar Live Slideshow Desktop](./screenshots/06-live-slideshow-desktop.png)
 
 Halaman *live slideshow* menampilkan foto beresolusi tinggi (1600px WebP) secara penuh di layar gelap, dilengkapi label kredit pengirim (*"Dari Sahabat SMA Raka"*) di pojok kiri bawah dan kartu **QR Code** (*"Scan & kirim foto!"*) di pojok kanan bawah agar tamu lain yang melihat layar dapat langsung ikut mengunggah foto.
+
+#### Gambar 4.7 — Halaman Pembayaran Paket via Duitku POP (Tampilan Desktop)
+![Halaman Pembayaran Paket Duitku POP Desktop](./screenshots/07-duitku-payment-desktop.png)
+
+Halaman *checkout* pembayaran **Duitku POP** menampilkan rincian transaksi kenaikan paket (**Paket Premium — Resepsi Pernikahan Nadia & Raka**, Rp 99.000) beserta pilihan metode pembayaran lokal (Kartu Kredit, Virtual Account BCA/BSI/Mandiri/BNI, QRIS, dan *e-wallet*). Setelah pembayaran berhasil, Duitku mengirimkan *callback* terverifikasi *signature* MD5 ke `/api/webhooks/duitku` untuk menaikkan paket acara secara otomatis.
 
 > **Catatan:** Untuk tangkapan layar halaman privat *Dashboard Organizer* (`/events/[id]` dan `/events/[id]/photos`) yang dilindungi autentikasi Clerk, penulis dapat menambahkan tangkapan layar tambahan setelah login menggunakan akun penyelenggara pada browser.
 
@@ -429,7 +434,7 @@ Berdasarkan hasil implementasi dan pengujian yang telah dilakukan, diperoleh beb
 1. **Efisiensi Pengolahan Multimedia:** Pemisahan kompresi di sisi klien (`browser-image-compression`) dan pembuatan varian WebP di sisi server (`sharp`: 1600px untuk slideshow dan 400px untuk *thumbnail*) berhasil menekan ukuran file secara signifikan tanpa mengorbankan ketajaman tampilan di layar besar maupun ponsel.
 2. **Skalabilitas Unggahan Serentak:** Arsitektur *direct-to-R2* melalui *Presigned PUT URL* membebaskan server Next.js dari beban transfer biner gambar. Ditambah dengan mekanisme antrean di browser (`UploadQueue`: maks 3 unggahan paralel, *retry* otomatis 3 kali dengan *backoff*, dan deteksi *offline*), sistem tetap stabil pada kondisi sinyal seluler venue yang padat.
 3. **Keamanan dan Kontrol Konten:** Pemisahan status foto (`uploading`, `processing`, `pending`, `approved`, `hidden`, `failed`) memastikan bahwa foto yang belum disetujui pada mode moderasi manual maupun foto yang disembunyikan tidak pernah muncul di *live slideshow* maupun album publik.
-4. **Kesiapan Produksi:** Seluruh pengujian otomatis (36/36 unit test), pengecekan tipe TypeScript (`typecheck`), *linting* (`eslint`), dan *build* produksi Next.js berjalan tanpa galat, sehingga aplikasi siap untuk tahap *deployment* ke Vercel pada domain `galeri-tamu.yaelahfelix.my.id`.
+4. **Kesiapan Produksi:** Seluruh pengujian otomatis (36/36 unit test), pengecekan tipe TypeScript (`typecheck`), *linting* (`eslint`), dan *build* produksi Next.js berjalan tanpa galat, sehingga aplikasi siap untuk tahap *deployment* ke Vercel pada domain `galeritamu.online`.
 
 ---
 
@@ -437,14 +442,14 @@ Berdasarkan hasil implementasi dan pengujian yang telah dilakukan, diperoleh beb
 
 ### 5.1 Kesimpulan
 
-1. Aplikasi web multimedia **Galeri Tamu** berhasil dirancang dan diimplementasikan menggunakan Next.js 16, TypeScript, Tailwind CSS, Neon PostgreSQL (Drizzle ORM), Cloudflare R2, Upstash QStash & Redis, Clerk, serta Midtrans Snap.
+1. Aplikasi web multimedia **Galeri Tamu** berhasil dirancang dan diimplementasikan menggunakan Next.js 16, TypeScript, Tailwind CSS, Neon PostgreSQL (Drizzle ORM), Cloudflare R2, Upstash QStash & Redis, Clerk, serta Duitku POP.
 2. Sistem berhasil memfasilitasi alur pengumpulan foto acara secara praktis bagi tamu (cukup scan QR tanpa instal aplikasi dan tanpa login) sekaligus menyediakan kontrol penuh bagi penyelenggara melalui dashboard manajemen acara, pengaturan moderasi otomatis/manual, album publik, dan *live slideshow* layar penuh.
-3. Hasil pengujian *Black Box Testing* pada 10 skenario fungsional utama dan *Automated Unit Testing* menggunakan Vitest (36/36 pengujian lulus dalam 1,46 detik) menunjukkan bahwa seluruh fungsi inti berjalan sesuai rancangan dan siap untuk di-*deploy* ke Vercel pada domain `galeri-tamu.yaelahfelix.my.id`.
+3. Hasil pengujian *Black Box Testing* pada 10 skenario fungsional utama dan *Automated Unit Testing* menggunakan Vitest (36/36 pengujian lulus dalam 1,46 detik) menunjukkan bahwa seluruh fungsi inti berjalan sesuai rancangan dan siap untuk di-*deploy* ke Vercel pada domain `galeritamu.online`.
 
 ### 5.2 Saran
 
 Untuk pengembangan di masa mendatang, beberapa hal yang disarankan antara lain:
-1. **Deployment Produksi & Custom Domain CDN:** Menyelesaikan *deployment* ke Vercel (`galeri-tamu.yaelahfelix.my.id`) dan menghubungkan *Custom Domain* Cloudflare R2 (misalnya `foto.yaelahfelix.my.id`) agar lalu lintas media sepenuhnya dilayani oleh CDN Cloudflare tanpa melewati fungsi *serverless*.
+1. **Deployment Produksi & Custom Domain CDN:** Menyelesaikan *deployment* ke Vercel (`galeritamu.online`) dan menghubungkan *Custom Domain* Cloudflare R2 (misalnya `foto.galeritamu.online`) agar lalu lintas media sepenuhnya dilayani oleh CDN Cloudflare tanpa melewati fungsi *serverless*.
 2. **Pengembangan Fitur Fase 2:** Menambahkan dukungan unggah video pendek / video ucapan kolektif, filter otomatis foto buram atau duplikat, fitur pencarian foto berdasarkan wajah (*face recognition*), serta dashboard khusus *vendor/wedding organizer*.
 3. **Pengujian Beban (*Load Testing*):** Melakukan simulasi unggahan serentak ratusan pengguna untuk mengukur performa *rate limiting* dan antrean QStash pada skala acara besar.
 
@@ -461,6 +466,6 @@ Untuk pengembangan di masa mendatang, beberapa hal yang disarankan antara lain:
 5. Vaughan, T. (2011). *Multimedia: Making it work* (8th ed.). McGraw-Hill Osborne Media.
 6. Cloudflare, Inc. (2026). *Cloudflare R2 documentation: Presigned URLs and S3 API compatibility*. Cloudflare Developers. https://developers.cloudflare.com/r2/
 7. Drizzle Team. (2026). *Drizzle ORM documentation: PostgreSQL & Neon HTTP driver*. https://orm.drizzle.team/docs/overview
-8. Midtrans. (2026). *Midtrans Snap & HTTP notification webhook documentation*. https://docs.midtrans.com/
+8. Duitku. (2026). *Duitku POP API & callback notification documentation*. https://docs.duitku.com/pop/en/
 9. Vercel, Inc. (2026). *Next.js documentation: App Router, Server Actions, and deployment*. https://nextjs.org/docs
 10. Upstash, Inc. (2026). *Upstash QStash & Redis rate limiting documentation*. https://upstash.com/docs

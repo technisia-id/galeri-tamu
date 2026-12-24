@@ -29,6 +29,13 @@
       "when": 1797073876425,
       "tag": "0003_clerk_auth",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798120753985,
+      "tag": "0004_majestic_chronomancer",
+      "breakpoints": true
     }
   ]
 }

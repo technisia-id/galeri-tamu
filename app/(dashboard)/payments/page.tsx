@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { LoadingState } from "@/components/loading";
 import { Badge } from "@/components/ui/badge";
 import { displayPaymentStatus, PAYMENT_STATUS_LABEL } from "@/lib/billing";
 import { formatDateTime } from "@/lib/format";
@@ -18,7 +19,7 @@ export default function PaymentsPage() {
         <h1 className="text-2xl font-semibold">Riwayat pembayaran</h1>
         <p className="text-sm text-muted-foreground">Semua pembayaran paket untuk event Anda.</p>
       </div>
-      <Suspense fallback={<p className="text-sm text-muted-foreground">Memuat riwayat…</p>}>
+      <Suspense fallback={<LoadingState label="Memuat riwayat…" />}>
         <PaymentList />
       </Suspense>
     </div>

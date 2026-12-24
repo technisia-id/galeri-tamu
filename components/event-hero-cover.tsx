@@ -2,9 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ImagePlus, Loader2, Trash2, TriangleAlert, X } from "lucide-react";
+import { ImagePlus, Trash2, TriangleAlert, X } from "lucide-react";
 import { removeEventCover } from "@/app/(dashboard)/events/cover-actions";
 import { DateTile, EventCoverBackdrop } from "@/components/dashboard/brand";
+import { LoadingIcon } from "@/components/loading";
 import { uploadEventCover, type CoverUploadStage } from "@/lib/cover-upload";
 import { cn } from "@/lib/utils";
 
@@ -146,7 +147,7 @@ export function EventHeroCover({ eventId, eventDate, initialCoverUrl }: Props) {
               role="status"
               className="inline-flex items-center gap-1.5 rounded-full bg-ink/80 px-3 py-1.5 text-xs font-semibold text-paper backdrop-blur-md"
             >
-              <Loader2 className="size-3.5 animate-spin" aria-hidden />
+              <LoadingIcon className="size-5" />
               {statusText ?? "Memproses…"}
             </span>
           ) : confirmRemove ? (

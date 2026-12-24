@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowRight, BookImage, Heart, Sparkles } from "lucide-react";
 import { GuestUploader } from "@/components/guest-uploader";
+import { LoadingState } from "@/components/loading";
 import { CoverPill, GuestEventHero, GuestShell } from "@/components/public/guest-shell";
 import { buttonVariants } from "@/components/ui/button";
 import { getPublicEventBySlug } from "@/lib/events";
@@ -18,7 +19,7 @@ export const metadata: Metadata = { title: "Kirim foto" };
 export default function GuestEventPage({ params }: PageProps<"/e/[slug]">) {
   return (
     <GuestShell>
-      <Suspense fallback={<GuestEventSkeleton />}>
+      <Suspense fallback={<LoadingState label="Memuat halaman acara…" />}>
         <GuestEvent params={params} />
       </Suspense>
     </GuestShell>
@@ -150,25 +151,5 @@ function ClosedNotice({
         </Link>
       )}
     </section>
-  );
-}
-
-function GuestEventSkeleton() {
-  return (
-    <div className="flex flex-col gap-5" aria-busy="true" aria-label="Memuat halaman acara">
-      <div className="overflow-hidden rounded-3xl bg-card ring-1 ring-ink/10">
-        <div className="h-32 animate-pulse bg-paper-deep" />
-        <div className="flex flex-col gap-2.5 px-5 pt-9 pb-6">
-          <div className="h-7 w-2/3 animate-pulse rounded-lg bg-paper-deep" />
-          <div className="h-4 w-40 animate-pulse rounded bg-paper-deep" />
-          <div className="mt-1 h-4 w-full animate-pulse rounded bg-paper-deep" />
-        </div>
-      </div>
-      <div className="flex flex-col gap-4 rounded-3xl bg-card p-5 ring-1 ring-ink/10">
-        <div className="h-12 animate-pulse rounded-2xl bg-paper-deep" />
-        <div className="h-16 animate-pulse rounded-2xl bg-paper-deep" />
-        <div className="h-16 animate-pulse rounded-2xl bg-paper-deep" />
-      </div>
-    </div>
   );
 }

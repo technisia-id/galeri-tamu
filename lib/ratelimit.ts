@@ -7,8 +7,10 @@ import { Redis } from "@upstash/redis";
 
 const GUEST_LIMIT = 60; // foto per 10 menit per tamu
 const IP_LIMIT = 600; // foto per 10 menit per IP
+const DEMO_GUEST_LIMIT = 10; // foto demo per 10 menit per pengunjung
+const DEMO_IP_LIMIT = 120; // foto demo per 10 menit per IP
 
-type Limiters = { guest: Ratelimit; ip: Ratelimit };
+type Limiters = { guest: Ratelimit; ip: Ratelimit; demoGuest: Ratelimit; demoIp: Ratelimit };
 
 let limiters: Limiters | null | undefined;
 
@@ -36,6 +38,16 @@ function getLimiters(): Limiters | null {
       limiter: Ratelimit.slidingWindow(IP_LIMIT, "10 m"),
       prefix: "rl:upload:ip",
     }),
+    demoGuest: new Ratelimit({
+      redis,
+      limiter: Ratelimit.slidingWindow(DEMO_GUEST_LIMIT, "10 m"),
+      prefix: "rl:demo:guest",
+    }),
+    demoIp: new Ratelimit({
+      redis,
+      limiter: Ratelimit.slidingWindow(DEMO_IP_LIMIT, "10 m"),
+      prefix: "rl:demo:ip",
+    }),
   };
   return limiters;
 }
@@ -47,6 +59,18 @@ export async function limitUpload(guestToken: string, ip: string): Promise<RateL
   if (!l) return { ok: true };
 
   const [byGuest, byIp] = await Promise.all([l.guest.limit(guestToken), l.ip.limit(ip)]);
+  if (byGuest.success && byIp.success) return { ok: true };
+
+  const reset = Math.max(byGuest.success ? 0 : byGuest.reset, byIp.success ? 0 : byIp.reset);
+  return { ok: false, retryAfterSeconds: Math.max(1, Math.ceil((reset - Date.now()) / 1000)) };
+}
+
+/** Rate limit lebih ketat khusus feed publik `/demo` agar kuota Vercel & R2 tetap hemat. */
+export async function limitDemoUpload(guestToken: string, ip: string): Promise<RateLimitResult> {
+  const l = getLimiters();
+  if (!l) return { ok: true };
+
+  const [byGuest, byIp] = await Promise.all([l.demoGuest.limit(guestToken), l.demoIp.limit(ip)]);
   if (byGuest.success && byIp.success) return { ok: true };
 
   const reset = Math.max(byGuest.success ? 0 : byGuest.reset, byIp.success ? 0 : byIp.reset);

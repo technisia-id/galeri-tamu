@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowRight, CalendarDays, Images, MonitorPlay, Plus, QrCode, Sparkles } from "lucide-react";
 import { DateTile, EventCoverBackdrop } from "@/components/dashboard/brand";
+import { LoadingState } from "@/components/loading";
 import { buttonVariants } from "@/components/ui/button";
 import { listEventsForOwner } from "@/lib/events";
 import { formatEventDate } from "@/lib/format";
@@ -29,7 +30,7 @@ export default function EventsPage() {
           Buat event
         </Link>
       </div>
-      <Suspense fallback={<EventListSkeleton />}>
+      <Suspense fallback={<LoadingState label="Memuat event…" />}>
         <EventList />
       </Suspense>
     </div>
@@ -191,23 +192,6 @@ function EmptyState() {
           Buat event pertama
           <ArrowRight aria-hidden />
         </Link>
-      </div>
-    </div>
-  );
-}
-
-function EventListSkeleton() {
-  return (
-    <div className="flex flex-col gap-6" aria-busy="true" aria-label="Memuat event">
-      <div className="grid grid-cols-3 gap-3">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="h-[74px] animate-pulse rounded-2xl bg-paper-deep" />
-        ))}
-      </div>
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="h-64 animate-pulse rounded-2xl bg-paper-deep" />
-        ))}
       </div>
     </div>
   );

@@ -1,10 +1,11 @@
 "use client";
 
-import { Check, EyeOff, ImageOff, LoaderCircle, RefreshCw, Trash2 } from "lucide-react";
+import { Check, EyeOff, ImageOff, RefreshCw, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { deletePhotoAction, loadPhotos, moderatePhotosAction } from "@/app/(dashboard)/events/photo-actions";
 import { Lightbox } from "@/components/lightbox";
+import { LoadingIcon, LoadingState } from "@/components/loading";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   BULK_ACTION_MAX,
@@ -292,8 +293,8 @@ export function PhotoManager({ eventId, tab, initialPage, initialCounts }: Props
                   )}
                   {isSelected && <span className="absolute inset-0 rounded-lg ring-4 ring-primary ring-inset" />}
                   {busy && (
-                    <span className="absolute inset-0 flex items-center justify-center bg-background/60">
-                      <LoaderCircle className="size-6 animate-spin" aria-hidden />
+                    <span className="absolute inset-0 flex items-center justify-center bg-background/75">
+                      <LoadingIcon className="size-10" />
                     </span>
                   )}
                 </button>
@@ -328,7 +329,7 @@ export function PhotoManager({ eventId, tab, initialPage, initialCounts }: Props
       )}
 
       <div ref={setSentinel} aria-hidden />
-      {loading && <p className="py-4 text-center text-sm text-muted-foreground">Memuat foto…</p>}
+      {loading && <LoadingState size="sm" label="Memuat foto…" />}
       {error && (
         <Button variant="outline" size="lg" className="mx-auto h-11" onClick={loadMore}>
           Gagal memuat. Coba lagi

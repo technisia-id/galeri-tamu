@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { BrandLogo } from "@/components/dashboard/brand";
 import {
   FEED_POLL_MS,
   PRELOAD_COUNT,
@@ -350,10 +351,9 @@ export function LiveSlideshow({ slug, eventName, coverUrl = null, qrDataUrl, ini
       )}
 
       {settings.watermark && (
-        <p className="absolute top-[2.5vh] left-[2.5vw] inline-flex items-center gap-2 rounded-full bg-night/65 px-3.5 py-1.5 text-[clamp(0.7rem,1vw,0.95rem)] font-medium text-paper/85 backdrop-blur-md ring-1 ring-white/12">
-          <span className="size-2 rounded-full bg-coral" aria-hidden />
-          Galeri Tamu
-        </p>
+        <div className="absolute top-[2.5vh] left-[2.5vw] inline-flex items-center rounded-full bg-night/65 px-3.5 py-1.5 backdrop-blur-md ring-1 ring-white/12">
+          <BrandLogo tone="white" className="h-[clamp(1.1rem,1.6vw,1.6rem)]" />
+        </div>
       )}
 
       <div className="absolute right-[2.5vw] bottom-[3vh] flex w-[clamp(7.5rem,11.5vw,12.5rem)] flex-col items-center gap-1.5 rounded-2xl bg-paper p-2.5 text-center text-ink shadow-2xl ring-2 ring-white/25">

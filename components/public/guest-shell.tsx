@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { CalendarDays, Camera, Sparkles } from "lucide-react";
-import { CoverDots, DateTile, coverClass } from "@/components/dashboard/brand";
+import { CalendarDays, Sparkles } from "lucide-react";
+import { BrandIcon, CoverDots, DateTile, coverClass } from "@/components/dashboard/brand";
+import { FOOTER_ATTRIBUTION, LEGAL_LINKS } from "@/lib/company";
 import { formatEventDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -56,18 +57,26 @@ export function GuestShell({
         {children}
       </main>
 
-      <footer className="relative mt-auto pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2 text-center">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium text-ink-soft transition-colors hover:bg-ink/5 hover:text-ink"
-        >
-          <span className="grid size-5 -rotate-6 place-items-center rounded bg-coral text-white shadow-[1.5px_1.5px_0_0_var(--color-ink)]">
-            <Camera className="size-3" aria-hidden />
-          </span>
-          <span>
-            Dibuat dengan <strong className="font-display font-semibold text-ink">Galeri Tamu</strong>
-          </span>
-        </Link>
+      <footer className="relative mt-auto border-t border-ink/8 px-4 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-center">
+        <div className="mx-auto flex max-w-md flex-col items-center gap-2.5">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium text-ink-soft transition-colors hover:bg-ink/5 hover:text-ink"
+          >
+            <BrandIcon className="size-5" />
+            <span>
+              Dibuat dengan <strong className="font-display font-semibold text-ink">Galeri Tamu</strong>
+            </span>
+          </Link>
+          <nav aria-label="Tautan legal" className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs font-medium text-ink-soft">
+            {LEGAL_LINKS.map((item) => (
+              <Link key={item.href} href={item.href} className="transition-colors hover:text-ink hover:underline">
+                {item.shortLabel}
+              </Link>
+            ))}
+          </nav>
+          <p className="text-[11px] leading-relaxed text-ink-soft/85">{FOOTER_ATTRIBUTION}</p>
+        </div>
       </footer>
     </div>
   );

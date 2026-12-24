@@ -7,7 +7,6 @@ import {
   Check,
   Image as ImageIcon,
   Images,
-  LoaderCircle,
   Plus,
   RotateCw,
   TriangleAlert,
@@ -15,6 +14,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore, type ChangeEvent, type DragEvent } from "react";
+import { LoadingIcon } from "@/components/loading";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -308,7 +308,15 @@ export function GuestUploader({ slug, manualModeration, albumHref }: Props) {
             </label>
 
             <p className="pt-0.5 text-center text-xs text-ink-soft">
-              Tanpa daftar akun · Foto otomatis dioptimalkan agar hemat kuota
+              Dengan mengunggah, kamu setuju fotomu ditampilkan di galeri acara ini.{" "}
+              <Link
+                href="/kebijakan-privasi"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-ink underline decoration-coral/60 underline-offset-2 hover:text-coral"
+              >
+                Kebijakan Privasi
+              </Link>
             </p>
           </div>
         )}
@@ -431,8 +439,8 @@ function QueueRow({ item, onRetry }: { item: QueueItem; onRetry?: () => void }) 
           </span>
         )}
         {active && (
-          <span className="absolute inset-0 grid place-items-center bg-ink/30">
-            <LoaderCircle className="size-5 animate-spin text-white" aria-hidden />
+          <span className="absolute inset-0 grid place-items-center bg-paper/70">
+            <LoadingIcon className="size-9" />
           </span>
         )}
       </div>

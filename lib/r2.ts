@@ -46,6 +46,11 @@ export function coverKey(
   return `events/${eventId}/cover/${coverId}.${EXTENSION[contentType]}`;
 }
 
+/** Key R2 feed demo publik: demo/{display|thumb}/{postId}.webp. */
+export function demoPhotoKey(variant: "display" | "thumb", postId: string): string {
+  return `demo/${variant}/${postId}.webp`;
+}
+
 /** True jika env R2 dasar sudah diisi (dipakai untuk pesan ramah sebelum presign). */
 export function isR2Configured(): boolean {
   return Boolean(

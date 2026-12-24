@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowLeft, Camera, Lock } from "lucide-react";
+import { LoadingState } from "@/components/loading";
 import { PublicAlbum } from "@/components/public-album";
 import { CoverPill, GuestEventHero, GuestShell } from "@/components/public/guest-shell";
 import { buttonVariants } from "@/components/ui/button";
@@ -17,7 +18,7 @@ export const metadata: Metadata = { title: "Album foto" };
 export default function GuestAlbumPage({ params }: PageProps<"/e/[slug]/album">) {
   return (
     <GuestShell wide>
-      <Suspense fallback={<AlbumSkeleton />}>
+      <Suspense fallback={<LoadingState label="Memuat album foto…" />}>
         <GuestAlbum params={params} />
       </Suspense>
     </GuestShell>
@@ -118,19 +119,5 @@ async function GuestAlbum({ params }: Pick<PageProps<"/e/[slug]/album">, "params
 
       <PublicAlbum slug={slug} initialPage={page} uploadHref={event.uploadOpen ? uploadHref : undefined} />
     </>
-  );
-}
-
-function AlbumSkeleton() {
-  return (
-    <div className="flex flex-col gap-5" aria-busy="true" aria-label="Memuat album foto">
-      <div className="h-9 w-36 animate-pulse rounded-full bg-paper-deep" />
-      <div className="h-52 animate-pulse rounded-3xl bg-paper-deep" />
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5 md:grid-cols-4">
-        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-          <div key={i} className="aspect-square animate-pulse rounded-2xl bg-paper-deep" />
-        ))}
-      </div>
-    </div>
   );
 }
