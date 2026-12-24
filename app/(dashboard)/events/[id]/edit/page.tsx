@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowLeft } from "lucide-react";
 import { EventForm } from "@/components/event-form";
+import { LoadingState } from "@/components/loading";
 import { getOwnedEvent } from "@/lib/events";
 import { publicObjectUrl } from "@/lib/r2";
 import { requireUser } from "@/lib/session";
@@ -15,7 +16,7 @@ export const metadata: Metadata = { title: "Ubah event" };
 export default function EditEventPage({ params }: PageProps<"/events/[id]/edit">) {
   return (
     <div className="flex flex-col gap-6">
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-paper-deep" aria-label="Memuat" />}>
+      <Suspense fallback={<LoadingState label="Memuat event…" />}>
         <EditForm params={params} />
       </Suspense>
     </div>

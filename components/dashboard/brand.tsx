@@ -1,15 +1,65 @@
-import { Camera } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** Logo merek (sama dengan landing): ikon kamera miring dengan bayangan tegas. */
-export function BrandLogo({ className }: { className?: string }) {
-  return (
-    <span className={cn("flex items-center gap-2.5", className)}>
-      <span className="grid size-9 -rotate-6 place-items-center rounded-lg bg-coral text-white shadow-[2px_2px_0_0_var(--color-ink)]">
-        <Camera className="size-5" aria-hidden />
+/** Logo horizontal merek Galeri Tamu (ikon kamera berkedip + wordmark). */
+export function BrandLogo({
+  className,
+  tone = "default",
+  responsive = false,
+}: {
+  className?: string;
+  tone?: "default" | "white";
+  /** Jika true, di layar kecil (< sm) hanya tampilkan ikon kamera agar hemat ruang. */
+  responsive?: boolean;
+}) {
+  const fullSrc = tone === "white" ? "/brand/logo-white.svg" : "/brand/logo.svg";
+
+  if (responsive) {
+    return (
+      <span className={cn("inline-flex shrink-0 items-center", className)}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/brand/icon.svg"
+          alt="Galeri Tamu"
+          width={100}
+          height={100}
+          className="size-9 shrink-0 sm:hidden"
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={fullSrc}
+          alt="Galeri Tamu"
+          width={1070}
+          height={260}
+          className="hidden h-9 w-auto shrink-0 sm:block"
+        />
       </span>
-      <span className="font-display text-xl font-semibold tracking-tight">Galeri Tamu</span>
-    </span>
+    );
+  }
+
+  return (
+    /* eslint-disable-next-line @next/next/no-img-element */
+    <img
+      src={fullSrc}
+      alt="Galeri Tamu"
+      width={1070}
+      height={260}
+      className={cn("h-9 w-auto shrink-0", className)}
+    />
+  );
+}
+
+/** Ikon kamera Galeri Tamu tanpa tulisan (untuk ruang sempit / badge kecil). */
+export function BrandIcon({ className }: { className?: string }) {
+  return (
+    /* eslint-disable-next-line @next/next/no-img-element */
+    <img
+      src="/brand/icon.svg"
+      alt=""
+      aria-hidden
+      width={100}
+      height={100}
+      className={cn("size-7 shrink-0", className)}
+    />
   );
 }
 

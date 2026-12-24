@@ -7,7 +7,6 @@ import {
   CalendarDays,
   ImagePlus,
   Link2,
-  Loader2,
   PartyPopper,
   QrCode,
   Trash2,
@@ -17,6 +16,7 @@ import {
 import type { EventFormState } from "@/app/(dashboard)/events/actions";
 import { removeEventCover } from "@/app/(dashboard)/events/cover-actions";
 import { DateTile, EventCoverBackdrop } from "@/components/dashboard/brand";
+import { LoadingIcon } from "@/components/loading";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -429,7 +429,7 @@ export function EventForm({ mode, action, cancelHref, defaultValues, eventId, in
             Batal
           </Link>
           <Button type="submit" size="lg" disabled={busy} className="h-11 rounded-full px-6">
-            {busy && <Loader2 className="animate-spin" aria-hidden />}
+            {busy && <LoadingIcon className="size-5" />}
             {busy
               ? (submitLabel ?? "Menyimpan…")
               : createdEventId

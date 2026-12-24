@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Camera, Download, ImageOff, Images, LoaderCircle, RotateCw } from "lucide-react";
+import { Camera, Download, ImageOff, Images, RotateCw } from "lucide-react";
 import { useState } from "react";
 import { Lightbox } from "@/components/lightbox";
+import { LoadingIcon, LoadingState } from "@/components/loading";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { AlbumPhoto, Page } from "@/lib/gallery";
 import { useInfiniteList } from "@/lib/use-infinite-list";
@@ -132,12 +133,7 @@ export function PublicAlbum({ slug, initialPage, uploadHref }: Props) {
       </ul>
 
       <div ref={setSentinel} aria-hidden />
-      {loading && (
-        <div className="flex items-center justify-center gap-2 py-4 text-sm font-medium text-ink-soft">
-          <LoaderCircle className="size-4 animate-spin text-coral" aria-hidden />
-          Memuat foto lainnya…
-        </div>
-      )}
+      {loading && <LoadingState size="sm" label="Memuat foto lainnya…" />}
       {error && (
         <Button
           variant="outline"
@@ -170,7 +166,7 @@ export function PublicAlbum({ slug, initialPage, uploadHref }: Props) {
                   onClick={() => onDownload(photo)}
                 >
                   {downloadingId === photo.id ? (
-                    <LoaderCircle className="animate-spin" aria-hidden />
+                    <LoadingIcon className="size-5" />
                   ) : (
                     <Download aria-hidden />
                   )}

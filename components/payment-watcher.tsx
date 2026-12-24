@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getPaymentStatus } from "@/app/(dashboard)/events/payment-actions";
+import { LoadingIcon } from "@/components/loading";
 import type { PaymentStatus } from "@/lib/duitku";
 
 // Setelah kembali dari halaman pembayaran Duitku: tunggu webhook menandai order lunas.
@@ -64,9 +65,17 @@ export function PaymentWatcher({ orderId, planName, initialStatus }: Props) {
   }
   return (
     <Notice tone="info">
-      {gaveUp
-        ? "Pembayaran belum kami terima. Jika Anda sudah membayar (mis. transfer VA), paket akan aktif otomatis setelah konfirmasi bank; cek lagi di Riwayat pembayaran."
-        : "Menunggu konfirmasi pembayaran… Halaman ini diperbarui otomatis. Selesaikan pembayaran di aplikasi bank/e-wallet jika belum."}
+      {gaveUp ? (
+        "Pembayaran belum kami terima. Jika Anda sudah membayar (mis. transfer VA), paket akan aktif otomatis setelah konfirmasi bank; cek lagi di Riwayat pembayaran."
+      ) : (
+        <div className="flex items-center gap-3">
+          <LoadingIcon className="size-10 shrink-0" />
+          <span>
+            Menunggu konfirmasi pembayaran… Halaman ini diperbarui otomatis. Selesaikan pembayaran di aplikasi
+            bank/e-wallet jika belum.
+          </span>
+        </div>
+      )}
     </Notice>
   );
 }

@@ -20,6 +20,7 @@ import { LinkField } from "@/components/dashboard/link-field";
 import { EventHeroCover } from "@/components/event-hero-cover";
 import { EventQr } from "@/components/event-qr";
 import { EventSettings } from "@/components/event-settings";
+import { LoadingState } from "@/components/loading";
 import { QuotaMeter } from "@/components/quota-meter";
 import { buttonVariants } from "@/components/ui/button";
 import { getOwnedEvent } from "@/lib/events";
@@ -38,7 +39,7 @@ export const metadata: Metadata = { title: "Detail event" };
 
 export default function EventDetailPage({ params }: PageProps<"/events/[id]">) {
   return (
-    <Suspense fallback={<DetailSkeleton />}>
+    <Suspense fallback={<LoadingState label="Memuat detail event…" />}>
       <EventDetail params={params} />
     </Suspense>
   );
@@ -345,19 +346,5 @@ function Pill({ tone, dot, children }: { tone: keyof typeof PILL_TONES; dot?: bo
       {dot && <span className="size-1.5 rounded-full bg-current" aria-hidden />}
       {children}
     </span>
-  );
-}
-
-function DetailSkeleton() {
-  return (
-    <div className="flex flex-col gap-6" aria-busy="true" aria-label="Memuat event">
-      <div className="h-4 w-24 animate-pulse rounded bg-paper-deep" />
-      <div className="h-72 animate-pulse rounded-3xl bg-paper-deep" />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-20 animate-pulse rounded-2xl bg-paper-deep" />
-        ))}
-      </div>
-    </div>
   );
 }

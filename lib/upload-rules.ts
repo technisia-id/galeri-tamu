@@ -32,11 +32,14 @@ export function isCoverObjectKey(key: string, eventId: string): boolean {
 
 /**
  * Validasi ketat key objek media publik yang boleh dilayani oleh proxy `/api/r2/[...key]`:
- * hanya `events/{eventId:ULID}/{original|display|thumb|cover}/{id:ULID}.{webp|jpg}`.
+ * - `events/{eventId:ULID}/{original|display|thumb|cover}/{id:ULID}.{webp|jpg}`
+ * - `demo/{display|thumb}/{id:ULID}.webp`
  */
 export function isPublicMediaKey(key: string): boolean {
-  return /^events\/[0-9A-HJKMNP-TV-Z]{26}\/(original|display|thumb|cover)\/[0-9A-HJKMNP-TV-Z]{26}\.(webp|jpg)$/.test(
-    key,
+  return (
+    /^events\/[0-9A-HJKMNP-TV-Z]{26}\/(original|display|thumb|cover)\/[0-9A-HJKMNP-TV-Z]{26}\.(webp|jpg)$/.test(
+      key,
+    ) || /^demo\/(display|thumb)\/[0-9A-HJKMNP-TV-Z]{26}\.webp$/.test(key)
   );
 }
 

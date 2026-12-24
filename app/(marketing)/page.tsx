@@ -13,12 +13,15 @@ import {
   SignalLow,
   Zap,
 } from "lucide-react";
+import { BrandLogo } from "@/components/dashboard/brand";
 import { HeroDemo } from "@/components/landing/hero-demo";
 import { Playground } from "@/components/landing/playground";
 import { Reveal } from "@/components/landing/reveal";
 import { RotatingWord } from "@/components/landing/rotating-word";
 import { Polaroid, type SceneId } from "@/components/landing/scenes";
 import { QrVisual, ScreenVisual, UploadVisual } from "@/components/landing/step-visuals";
+import { SiteFooter } from "@/components/site-footer";
+import { COMPANY } from "@/lib/company";
 import { formatRupiah, formatStorageDays, PLAN_IDS, PLANS, type PlanId } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 
@@ -72,7 +75,19 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Bayarnya bagaimana? Ada langganan bulanan?",
-    a: "Tidak ada langganan. Bayar sekali per acara lewat QRIS, GoPay, ShopeePay, atau transfer bank. Paket langsung aktif setelah pembayaran terkonfirmasi.",
+    a: `Tidak ada langganan. Bayar sekali per acara lewat ${COMPANY.paymentMethods} melalui ${COMPANY.paymentGateway}. Paket langsung aktif setelah pembayaran terkonfirmasi.`,
+  },
+  {
+    q: "Siapa yang bisa melihat foto?",
+    a: "Foto dapat dilihat oleh penyelenggara acara, ditampilkan di layar slideshow acara, dan dapat dilihat tamu lain melalui tautan album publik apabila fitur album publik diaktifkan oleh penyelenggara.",
+  },
+  {
+    q: "Bagaimana menghapus foto saya?",
+    a: `Anda dapat meminta penyelenggara acara untuk langsung menghapus foto dari dashboard, atau mengirim permintaan ke ${COMPANY.email} dengan menyebutkan nama/tautan acara serta foto yang dimaksud. Tim kami akan merespons maksimal 3×24 jam kerja.`,
+  },
+  {
+    q: `Kenapa nama penerima pembayaran ${COMPANY.transitionPayeeName}?`,
+    a: `${COMPANY.brandName} adalah produk ${COMPANY.legalName}. Selama masa transisi administratif hingga rekening dan akun merchant atas nama perusahaan aktif sepenuhnya, pembayaran melalui ${COMPANY.paymentGateway} diterima atas nama ${COMPANY.transitionPayeeName} (${COMPANY.transitionPayeeRole}).`,
   },
 ];
 
@@ -103,16 +118,8 @@ export default function HomePage() {
         <Faq />
         <FinalCta />
       </main>
-      <SiteFooter />
+      <SiteFooter showMarketingLinks />
     </>
-  );
-}
-
-function Logo() {
-  return (
-    <span className="grid size-9 -rotate-6 place-items-center rounded-lg bg-coral text-white shadow-[2px_2px_0_0_var(--color-ink)]">
-      <Camera className="size-5" />
-    </span>
   );
 }
 
@@ -120,13 +127,12 @@ function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-ink/5 bg-paper/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5">
-          <Logo />
-          <span className="font-display text-xl font-semibold tracking-tight">Galeri Tamu</span>
+        <Link href="/" className="flex items-center">
+          <BrandLogo className="h-9" />
         </Link>
         <nav aria-label="Navigasi utama" className="hidden items-center gap-7 text-sm font-semibold text-ink-soft md:flex">
           <a href="#cara-kerja" className="transition-colors hover:text-ink">Cara kerja</a>
-          <a href="#demo" className="transition-colors hover:text-ink">Coba demo</a>
+          <Link href="/demo" className="transition-colors hover:text-ink">Feed Publik</Link>
           <a href="#harga" className="transition-colors hover:text-ink">Harga</a>
           <a href="#tanya" className="transition-colors hover:text-ink">Tanya jawab</a>
         </nav>
@@ -682,26 +688,5 @@ function FinalCta() {
         <p className="mt-4 text-sm text-paper/50">Tanpa kartu kredit. Naik paket hanya kalau perlu.</p>
       </Reveal>
     </section>
-  );
-}
-
-function SiteFooter() {
-  return (
-    <footer className="border-t border-ink/10">
-      <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 py-10 sm:flex-row sm:items-center sm:px-6">
-        <div className="flex items-center gap-3">
-          <Logo />
-          <div>
-            <p className="font-display text-lg font-semibold">Galeri Tamu</p>
-            <p className="text-sm text-ink-soft">Dibuat di Indonesia, untuk acara Indonesia 🇮🇩</p>
-          </div>
-        </div>
-        <nav aria-label="Tautan bawah" className="flex flex-wrap gap-6 text-sm font-semibold text-ink-soft">
-          <a href="#harga" className="hover:text-ink">Harga</a>
-          <a href="#tanya" className="hover:text-ink">Tanya jawab</a>
-          <Link href="/login" className="hover:text-ink">Masuk</Link>
-        </nav>
-      </div>
-    </footer>
   );
 }

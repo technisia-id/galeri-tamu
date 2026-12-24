@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import { Suspense } from "react";
 import { LiveSlideshow } from "@/components/live-slideshow";
+import { LoadingState } from "@/components/loading";
 import { getPublicEventBySlug } from "@/lib/events";
 import { getPlan } from "@/lib/plans";
 import { publicObjectUrl } from "@/lib/r2";
@@ -17,7 +18,7 @@ export const metadata: Metadata = { title: "Slideshow", robots: { index: false }
 export default function LiveSlideshowPage({ params }: PageProps<"/e/[slug]/live">) {
   return (
     <main className="fixed inset-0 overflow-hidden bg-night text-paper">
-      <Suspense fallback={null}>
+      <Suspense fallback={<LoadingState label="Menyiapkan slideshow…" tone="dark" className="min-h-dvh" />}>
         <Live params={params} />
       </Suspense>
     </main>

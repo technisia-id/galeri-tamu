@@ -6,6 +6,7 @@ import {
   jsonb,
   pgEnum,
   pgTable,
+  primaryKey,
   smallint,
   text,
   timestamp,
@@ -139,7 +140,45 @@ export const payments = pgTable(
   (t) => [index("idx_payments_user").on(t.userId, t.createdAt)],
 );
 
+export type DemoModerationMeta = {
+  engine: string;
+  scores: Record<string, number>;
+};
+
+export const demoPosts = pgTable(
+  "demo_posts",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => ulid()),
+    guestToken: uuid("guest_token").notNull(),
+    authorName: varchar("author_name", { length: 60 }).notNull(),
+    caption: varchar("caption", { length: 280 }),
+    displayKey: text("display_key").notNull(),
+    thumbKey: text("thumb_key").notNull(),
+    width: integer("width").notNull(),
+    height: integer("height").notNull(),
+    likesCount: integer("likes_count").notNull().default(0),
+    moderation: jsonb("moderation").$type<DemoModerationMeta>().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("idx_demo_posts_created").on(t.createdAt)],
+);
+
+export const demoLikes = pgTable(
+  "demo_likes",
+  {
+    postId: text("post_id")
+      .notNull()
+      .references(() => demoPosts.id, { onDelete: "cascade" }),
+    guestToken: uuid("guest_token").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.postId, t.guestToken] })],
+);
+
 export type Event = typeof events.$inferSelect;
 export type NewEvent = typeof events.$inferInsert;
 export type Photo = typeof photos.$inferSelect;
 export type Payment = typeof payments.$inferSelect;
+export type DemoPost = typeof demoPosts.$inferSelect;

@@ -38,8 +38,14 @@ function safeRedirectPath(request: NextRequest): string {
 }
 
 export function proxy(request: NextRequest, event: NextFetchEvent) {
-  // Halaman tamu tidak menyentuh Clerk sama sekali.
-  if (request.nextUrl.pathname.startsWith("/e/")) return withGuestToken(request);
+  // Halaman tamu & demo publik tidak menyentuh Clerk sama sekali.
+  if (
+    request.nextUrl.pathname.startsWith("/e/") ||
+    request.nextUrl.pathname === "/demo" ||
+    request.nextUrl.pathname.startsWith("/demo/")
+  ) {
+    return withGuestToken(request);
+  }
   return withClerk(request, event);
 }
 
@@ -60,5 +66,5 @@ function withGuestToken(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/events/:path*", "/payments/:path*", "/login/:path*", "/e/:path*"],
+  matcher: ["/events/:path*", "/payments/:path*", "/login/:path*", "/e/:path*", "/demo/:path*"],
 };

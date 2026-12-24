@@ -5,6 +5,7 @@ import { CalendarHeart, LogOut, Receipt } from "lucide-react";
 import { fraunces, jakarta } from "@/app/fonts";
 import { AuthProvider } from "@/components/auth-provider";
 import { BrandLogo } from "@/components/dashboard/brand";
+import { SiteFooter } from "@/components/site-footer";
 import { requireUser } from "@/lib/session";
 
 const NAV_LINK =
@@ -18,7 +19,7 @@ export default function DashboardLayout({ children }: LayoutProps<"/">) {
           <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
             <div className="flex min-w-0 items-center gap-2 sm:gap-6">
               <Link href="/events" aria-label="Galeri Tamu, ke daftar event">
-                <BrandLogo className="[&>span:last-child]:hidden sm:[&>span:last-child]:inline" />
+                <BrandLogo responsive />
               </Link>
               <nav aria-label="Navigasi dashboard" className="flex items-center gap-1">
                 <Link href="/events" className={NAV_LINK}>
@@ -39,6 +40,7 @@ export default function DashboardLayout({ children }: LayoutProps<"/">) {
         <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-8 sm:px-6 sm:py-10">
           {children}
         </main>
+        <SiteFooter compact />
       </div>
     </AuthProvider>
   );
