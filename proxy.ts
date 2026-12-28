@@ -1,41 +1,71 @@
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import {
+  SESSION_EXPIRED_HEADER,
+  SESSION_EXPIRED_MESSAGE,
+  SESSION_EXPIRED_VALUE,
+  safeRedirectPath,
+} from "@/lib/session-recovery";
 import { GUEST_TOKEN_COOKIE } from "@/lib/upload-rules";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const isDashboard = createRouteMatcher(["/events(.*)", "/payments(.*)"]);
 
+function isServerActionRequest(request: NextRequest): boolean {
+  return request.method === "POST" && request.headers.has("next-action");
+}
+
+function sessionExpiredResponse(): NextResponse {
+  return NextResponse.json(
+    { message: SESSION_EXPIRED_MESSAGE, code: "SESSION_EXPIRED" },
+    {
+      status: 401,
+      headers: {
+        [SESSION_EXPIRED_HEADER]: SESSION_EXPIRED_VALUE,
+        "cache-control": "no-store",
+      },
+    },
+  );
+}
+
 // Dashboard: belum masuk -> diarahkan ke /login (URL asal dibawa Clerk lewat `redirect_url`).
-// Sudah masuk tapi membuka /login (mis. tombol "Masuk" di landing) -> langsung ke dashboard.
+// Untuk Server Action dengan token basi -> 401 JSON + header khusus agar SessionRecovery bisa
+// memperbarui token lalu mengulang aksi secara otomatis (bukan 404 HTML dari auth.protect).
+// Sudah masuk tapi membuka /login (mis. tombol "Masuk" di landing) -> langsung ke dashboard,
+// kecuali ?session_reset=1 yang dipakai untuk memutus sesi basi/berputar.
 // Validasi user + cek kepemilikan event tetap di server lewat requireUser() dan lib/events.ts.
 const withClerk = clerkMiddleware(async (auth, request) => {
   if (isDashboard(request)) {
+    if (isServerActionRequest(request)) {
+      const { userId } = await auth();
+      if (!userId) return sessionExpiredResponse();
+      return;
+    }
     await auth.protect();
     return;
   }
-  if (request.nextUrl.pathname === "/login") {
+  if (
+    request.nextUrl.pathname === "/login" &&
+    request.nextUrl.searchParams.get("session_reset") !== "1"
+  ) {
     const { userId } = await auth();
-    if (userId) return NextResponse.redirect(new URL(safeRedirectPath(request), request.url));
+    if (userId) {
+      const target = safeRedirectPath(
+        request.nextUrl.searchParams.get("redirect_url"),
+        request.nextUrl.origin,
+      );
+      return NextResponse.redirect(new URL(target, request.url));
+    }
   }
 }, {
   // Ditulis eksplisit agar tidak bergantung pada env NEXT_PUBLIC_CLERK_SIGN_IN_URL.
   signInUrl: "/login",
   signUpUrl: "/login",
+  // Layani Clerk Frontend API dari origin sendiri (/__clerk) bila NEXT_PUBLIC_CLERK_PROXY_URL
+  // diaktifkan — mencegah blokir ISP / Safari ketat / browser bawaan aplikasi terhadap clerk.<domain>.
+  frontendApiProxy: { enabled: Boolean(process.env.NEXT_PUBLIC_CLERK_PROXY_URL) },
 });
-
-/** `redirect_url` hanya diikuti jika menuju halaman di situs ini (cegah open redirect). */
-function safeRedirectPath(request: NextRequest): string {
-  const raw = request.nextUrl.searchParams.get("redirect_url");
-  if (!raw) return "/events";
-  try {
-    const target = new URL(raw, request.url);
-    if (target.origin !== request.nextUrl.origin) return "/events";
-    return `${target.pathname}${target.search}`;
-  } catch {
-    return "/events";
-  }
-}
 
 export function proxy(request: NextRequest, event: NextFetchEvent) {
   // Halaman tamu & demo publik tidak menyentuh Clerk sama sekali.
@@ -66,5 +96,12 @@ function withGuestToken(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/events/:path*", "/payments/:path*", "/login/:path*", "/e/:path*", "/demo/:path*"],
+  matcher: [
+    "/events/:path*",
+    "/payments/:path*",
+    "/login/:path*",
+    "/__clerk/:path*",
+    "/e/:path*",
+    "/demo/:path*",
+  ],
 };

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { SignIn } from "@clerk/nextjs";
 import { BrandLogo } from "@/components/dashboard/brand";
 import { LoadingState } from "@/components/loading";
+import { LoginGuard } from "@/components/login-guard";
 
 export const metadata: Metadata = { title: "Masuk" };
 
@@ -20,11 +20,9 @@ export default function LoginPage() {
       <p className="relative max-w-sm text-center text-sm text-ink-soft">
         Untuk penyelenggara acara. Tamu tidak perlu masuk.
       </p>
-      {/* SignIn membaca pathname (data runtime), jadi dibungkus Suspense agar halaman tetap prerender. */}
+      {/* SignIn & useSearchParams membaca URL runtime, jadi dibungkus Suspense agar halaman tetap prerender. */}
       <Suspense fallback={<LoadingState label="Memuat halaman masuk…" className="h-96 w-full max-w-sm" />}>
-        <div className="relative">
-          <SignIn routing="path" path="/login" withSignUp />
-        </div>
+        <LoginGuard />
       </Suspense>
     </main>
   );

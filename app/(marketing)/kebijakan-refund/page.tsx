@@ -6,6 +6,12 @@ import { COMPANY } from "@/lib/company";
 export const metadata: Metadata = {
   title: "Kebijakan Refund",
   description: `Ketentuan dan prosedur pengembalian dana (refund) untuk pembayaran paket ${COMPANY.brandName} melalui ${COMPANY.paymentGateway}.`,
+  alternates: { canonical: "/kebijakan-refund" },
+  openGraph: {
+    url: "/kebijakan-refund",
+    title: `Kebijakan Refund · ${COMPANY.brandName}`,
+    description: `Ketentuan dan prosedur pengembalian dana (refund) untuk pembayaran paket ${COMPANY.brandName} melalui ${COMPANY.paymentGateway}.`,
+  },
 };
 
 export default function RefundPage() {

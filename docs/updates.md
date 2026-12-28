@@ -22,6 +22,48 @@ Template entri (salin ke bawah garis ini, isi, entri terbaru di atas):
 
 ---
 
+## 2026-12-28 — Tombol Tanya CS WhatsApp (melayang & navigasi dashboard) + hardening autentikasi Clerk
+
+**Ringkasan:**
+1. **Tombol "Tanya CS" WhatsApp melayang (`components/floating-whatsapp.tsx`):** Mengambil nomor resmi dari `lib/company.ts` (`0851-1725-7123` / `https://wa.me/6285117257123`) lewat helper `supportWhatsappUrl(message)`. Dipasang di halaman marketing/legal, demo, login, dan dashboard (sengaja tidak dipasang di `/e/[slug]` agar tidak mengganggu tamu maupun layar slideshow).
+2. **Tombol CS di navigasi dashboard (`app/(dashboard)/layout.tsx`):** Menambahkan tombol "Bingung? Tanya CS di WA" (responsif: label penuh di layar besar, "Tanya CS" di tablet, ikon di layar kecil) di header dashboard menuju WhatsApp CS.
+3. **Perbaikan & hardening autentikasi Clerk (mengadaptasi pola `dikasirin-dashboard`):**
+   - **Sesi Clerk basi pada Server Action (`proxy.ts`, `lib/session-recovery.ts`, `components/session-recovery.tsx`):** Request Server Action dashboard (`POST` + header `next-action`) yang datang dengan token 60 detik kedaluwarsa kini dijawab `401` JSON + header `x-galeritamu-auth: expired` (bukan 404 HTML dari `auth.protect()`). `SessionRecovery` memperbarui token Clerk secara otomatis lalu mengulang aksi sekali; jika sesi memang habis, muncul dialog "Sesi login berakhir" dengan tombol "Masuk lagi".
+   - **Pemutus putaran login & pencegahan loop (`components/login-guard.tsx`, `lib/session.ts`, `proxy.ts`):** Menambahkan dukungan `?session_reset=1` (dipakai saat `currentUser()` gagal meski JWT masih ada), memblokir `redirect_url` menuju `/login`, dan menghentikan loop `/login ⇄ /events` setelah >3 pengalihan dalam 60 detik dengan layar pemulihan ("Keluar & masuk ulang").
+   - **Deteksi browser dalam aplikasi & gagal muat Clerk (`components/auth-environment-hint.tsx`, `lib/auth-errors.ts`):** Memberi peringatan saat dibuka dari WhatsApp/Instagram/TikTok/WebView dengan tombol "Buka di Chrome" (Android) dan "Salin tautan", serta fallback bila script Clerk belum termuat dalam 10 detik.
+   - **Dukungan `frontendApiProxy` (`/__clerk`) di `proxy.ts` & `.env.example`:** Siap diaktifkan di produksi lewat `NEXT_PUBLIC_CLERK_PROXY_URL` untuk menghindari blokir ISP/Safari terhadap subdomain `clerk.<domain>`.
+   - **Error boundary (`app/error.tsx`, `app/global-error.tsx`):** Menangani error runtime/auth dengan tombol "Coba lagi", "Masuk ulang", dan tautan CS WhatsApp.
+
+**File diubah:**
+- `lib/company.ts` — tambah helper `supportWhatsappUrl`
+- `components/floating-whatsapp.tsx` (baru) — tombol melayang "Tanya CS" + `WhatsappIcon`
+- `app/(marketing)/layout.tsx`, `app/demo/layout.tsx`, `app/login/layout.tsx` — pasang `FloatingWhatsapp`
+- `app/(dashboard)/layout.tsx` — tambah tombol "Bingung? Tanya CS di WA" di header, `FloatingWhatsapp`, dan `SessionRecovery`
+- `lib/auth-errors.ts` (baru) — deteksi in-app browser & Android Chrome intent URL
+- `lib/session-recovery.ts` (baru) — `withSessionRecovery`, `safeRedirectPath`, pemutus putaran login
+- `lib/session-recovery.test.ts` (baru) — unit test helper auth & session recovery
+- `components/auth-environment-hint.tsx` (baru) — peringatan in-app browser & timeout muat Clerk
+- `components/login-guard.tsx` (baru) — pemutus putaran login & reset sesi di `/login`
+- `components/session-recovery.tsx` (baru) — pemulihan token otomatis + dialog sesi berakhir di dashboard
+- `app/login/[[...rest]]/page.tsx` — pakai `LoginGuard`
+- `proxy.ts` — 401 JSON untuk Server Action basi, `?session_reset=1`, `safeRedirectPath`, `frontendApiProxy` + matcher `/__clerk/:path*`
+- `lib/session.ts` — arahkan ke `/login?session_reset=1` bila `currentUser()` null
+- `app/error.tsx`, `app/global-error.tsx` (baru) — error boundary berbahasa Indonesia
+- `.env.example` — dokumentasi `NEXT_PUBLIC_CLERK_PROXY_URL`
+
+**Checklist cek manual:**
+- [ ] Buka `/`, `/kontak`, `/demo`, `/login` → pastikan tombol melayang "Tanya CS" muncul di kanan bawah dan mengarah ke `https://wa.me/6285117257123` dengan pesan pembuka
+- [ ] Buka `/e/<slug>` dan `/e/<slug>/live` → pastikan tombol melayang TIDAK muncul
+- [ ] Masuk ke `/events` → pastikan tombol "Bingung? Tanya CS di WA" tampil di header dashboard dan mengarah ke WhatsApp CS
+- [ ] Uji login di browser normal & in-app browser (atau ubah User-Agent ke WhatsApp/Instagram di DevTools) → banner peringatan "Sebaiknya buka di Chrome atau Safari" muncul
+- [ ] Uji `?session_reset=1` di `/login?session_reset=1` saat sudah login → sesi dibersihkan dan kembali ke form masuk tanpa loop
+- [ ] (Opsional produksi) Jika user di jaringan tertentu gagal memuat login Clerk, aktifkan `NEXT_PUBLIC_CLERK_PROXY_URL=https://galeritamu.online/__clerk` di Vercel dan daftarkan di Clerk Dashboard > Domains > Frontend API
+
+**TODO / belum selesai:**
+- Tidak ada
+
+---
+
 ## 2026-12-15 — Ganti payment gateway: Midtrans Snap → Duitku POP (sama seperti di dikasirin)
 
 **Ringkasan:** Atas permintaan user ("inisiasi menggunakan duitku payment gateway.. sama seperti di dikasirin ya"), integrasi pembayaran dipindah dari Midtrans Snap ke **Duitku POP API (`createInvoice`)** mengikuti pola di `dikasirin-dashboard` (`src/lib/payment-gateway.ts` + redirect langsung ke `paymentUrl`).

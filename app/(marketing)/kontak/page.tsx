@@ -7,6 +7,12 @@ import { COMPANY } from "@/lib/company";
 export const metadata: Metadata = {
   title: "Kontak",
   description: `Informasi kontak resmi, dukungan pelanggan, alamat, dan legalitas ${COMPANY.brandName} (${COMPANY.legalName}).`,
+  alternates: { canonical: "/kontak" },
+  openGraph: {
+    url: "/kontak",
+    title: `Kontak · ${COMPANY.brandName}`,
+    description: `Informasi kontak resmi, dukungan pelanggan, alamat, dan legalitas ${COMPANY.brandName} (${COMPANY.legalName}).`,
+  },
 };
 
 export default function ContactPage() {

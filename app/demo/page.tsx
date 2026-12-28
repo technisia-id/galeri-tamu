@@ -12,6 +12,13 @@ export const metadata: Metadata = {
   title: "Feed Publik Demo",
   description:
     "Coba unggah foto ke feed sosial publik Galeri Tamu. Setiap foto disaring otomatis oleh Bot Penjaga Galeri.",
+  alternates: { canonical: "/demo" },
+  openGraph: {
+    url: "/demo",
+    title: "Feed Publik Demo · Galeri Tamu",
+    description:
+      "Coba unggah foto ke feed sosial publik Galeri Tamu. Setiap foto disaring otomatis oleh Bot Penjaga Galeri.",
+  },
 };
 
 export default function DemoPage() {

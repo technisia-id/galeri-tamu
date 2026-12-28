@@ -7,6 +7,12 @@ import { formatStorageDays, PLAN_IDS, PLANS } from "@/lib/plans";
 export const metadata: Metadata = {
   title: "Kebijakan Privasi",
   description: `Kebijakan privasi dan pelindungan data pribadi ${COMPANY.brandName} mengacu pada UU PDP No. 27 Tahun 2022.`,
+  alternates: { canonical: "/kebijakan-privasi" },
+  openGraph: {
+    url: "/kebijakan-privasi",
+    title: `Kebijakan Privasi · ${COMPANY.brandName}`,
+    description: `Kebijakan privasi dan pelindungan data pribadi ${COMPANY.brandName} mengacu pada UU PDP No. 27 Tahun 2022.`,
+  },
 };
 
 export default function PrivacyPage() {

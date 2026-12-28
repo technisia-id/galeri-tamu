@@ -38,7 +38,9 @@ async function ensureLocalUser(userId: string): Promise<CurrentUser> {
   if (existing) return existing;
 
   const clerkUser = await currentUser();
-  if (!clerkUser) redirect("/login");
+  // JWT masih membawa userId tapi akun Clerk tidak ditemukan -> arahkan dengan session_reset=1
+  // agar proxy tidak langsung memantulkan kembali ke /events (cegah loop redirect).
+  if (!clerkUser) redirect("/login?session_reset=1");
 
   const fullName = [clerkUser.firstName, clerkUser.lastName].filter(Boolean).join(" ");
   const profile = {
