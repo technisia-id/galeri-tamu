@@ -30,3 +30,9 @@ export const LEGAL_LINKS = [
 ] as const;
 
 export const FOOTER_ATTRIBUTION = `${COMPANY.brandName} adalah produk ${COMPANY.legalName} · NIB ${COMPANY.nib} · ${COMPANY.addressShort} · Pembayaran diproses oleh ${COMPANY.paymentGateway}`;
+
+/** Bangun tautan WhatsApp CS dengan pesan pembuka opsional. */
+export function supportWhatsappUrl(message?: string): string {
+  if (!message) return COMPANY.supportWhatsappHref;
+  return `${COMPANY.supportWhatsappHref}?text=${encodeURIComponent(message)}`;
+}

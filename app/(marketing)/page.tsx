@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -103,9 +104,92 @@ function planFeatures(id: PlanId): { text: string; on: boolean }[] {
   ];
 }
 
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: { url: "/" },
+};
+
+function buildStructuredData() {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${COMPANY.url}/#organization`,
+        name: COMPANY.legalName,
+        alternateName: COMPANY.brandName,
+        url: COMPANY.url,
+        logo: `${COMPANY.url}/apple-icon.png`,
+        email: COMPANY.email,
+        telephone: `+62-${COMPANY.supportPhoneDisplay.replace(/^0/, "")}`,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: COMPANY.addressFull,
+          addressLocality: "Cikarang Utara",
+          addressRegion: "Jawa Barat",
+          addressCountry: "ID",
+        },
+        contactPoint: {
+          "@type": "ContactPoint",
+          contactType: "customer support",
+          email: COMPANY.email,
+          url: `${COMPANY.url}/kontak`,
+          availableLanguage: ["Indonesian"],
+        },
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${COMPANY.url}/#website`,
+        url: COMPANY.url,
+        name: COMPANY.brandName,
+        inLanguage: "id-ID",
+        publisher: { "@id": `${COMPANY.url}/#organization` },
+      },
+      {
+        "@type": "SoftwareApplication",
+        name: COMPANY.brandName,
+        url: COMPANY.url,
+        applicationCategory: "PhotographyApplication",
+        operatingSystem: "Web",
+        inLanguage: "id-ID",
+        description:
+          "Aplikasi web untuk mengumpulkan foto tamu acara lewat QR code, menampilkan slideshow langsung di layar, dan menyimpannya dalam satu album.",
+        offers: PLAN_IDS.map((id) => {
+          const plan = PLANS[id];
+          return {
+            "@type": "Offer",
+            name: `Paket ${plan.name}`,
+            price: plan.priceIdr,
+            priceCurrency: "IDR",
+            availability: "https://schema.org/InStock",
+            url: `${COMPANY.url}/#harga`,
+            description: `Hingga ${plan.photoLimit.toLocaleString("id-ID")} foto, disimpan ${formatStorageDays(plan.storageDays)} setelah acara.`,
+          };
+        }),
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: FAQ.map((item) => ({
+          "@type": "Question",
+          name: item.q,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.a,
+          },
+        })),
+      },
+    ],
+  };
+}
+
 export default function HomePage() {
+  const jsonLd = buildStructuredData();
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <SiteHeader />
       <main className="flex-1">
         <Hero />

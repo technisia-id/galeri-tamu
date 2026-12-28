@@ -12,7 +12,11 @@ import { countApprovedPhotos, listAlbumPhotos } from "@/lib/photos";
 import { publicObjectUrl } from "@/lib/r2";
 import { isValidSlug } from "@/lib/slug";
 
-export const metadata: Metadata = { title: "Album foto" };
+export const metadata: Metadata = {
+  title: "Album foto",
+  description: "Lihat dan unduh kumpulan foto kiriman tamu di album acara Galeri Tamu.",
+  robots: { index: false, follow: false },
+};
 
 // Album publik untuk tamu: hanya foto approved. Organizer bisa menonaktifkannya.
 export default function GuestAlbumPage({ params }: PageProps<"/e/[slug]/album">) {

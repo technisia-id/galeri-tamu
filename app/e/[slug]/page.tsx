@@ -13,7 +13,11 @@ import { GUEST_MESSAGES, remainingPhotos } from "@/lib/quota";
 import { publicObjectUrl } from "@/lib/r2";
 import { isValidSlug } from "@/lib/slug";
 
-export const metadata: Metadata = { title: "Kirim foto" };
+export const metadata: Metadata = {
+  title: "Kirim foto",
+  description: "Unggah foto momen terbaikmu ke galeri acara lewat Galeri Tamu tanpa aplikasi dan tanpa daftar akun.",
+  robots: { index: false, follow: false },
+};
 
 // Halaman tamu (publik, tanpa login). Cookie guest_token di-set oleh proxy.ts.
 export default function GuestEventPage({ params }: PageProps<"/e/[slug]">) {

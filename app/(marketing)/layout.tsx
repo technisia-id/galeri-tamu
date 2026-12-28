@@ -1,4 +1,5 @@
 import { caveat, fraunces, jakarta } from "@/app/fonts";
+import { FloatingWhatsapp } from "@/components/floating-whatsapp";
 
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -9,6 +10,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
         <style>{`.reveal{opacity:1;transform:none}`}</style>
       </noscript>
       {children}
+      <FloatingWhatsapp />
     </div>
   );
 }

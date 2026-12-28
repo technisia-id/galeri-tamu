@@ -7,6 +7,12 @@ import { formatRupiah, formatStorageDays, PLAN_IDS, PLANS } from "@/lib/plans";
 export const metadata: Metadata = {
   title: "Syarat & Ketentuan",
   description: `Syarat dan ketentuan penggunaan layanan ${COMPANY.brandName} oleh ${COMPANY.legalName}.`,
+  alternates: { canonical: "/syarat-ketentuan" },
+  openGraph: {
+    url: "/syarat-ketentuan",
+    title: `Syarat & Ketentuan · ${COMPANY.brandName}`,
+    description: `Syarat dan ketentuan penggunaan layanan ${COMPANY.brandName} oleh ${COMPANY.legalName}.`,
+  },
 };
 
 export default function TermsPage() {
